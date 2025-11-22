@@ -1,0 +1,190 @@
+### Store Owner API Test Collection
+### Use with REST Client VS Code Extension or similar tools
+
+@baseUrl = http://localhost:5000/api
+@token = your_jwt_token_here
+
+### Health Check
+GET http://localhost:5000/health
+
+###############################################
+### AUTHENTICATION
+###############################################
+
+### Register User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "phone": "1234567890",
+  "password": "password123"
+}
+
+### Login User
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "phone": "1234567890",
+  "password": "password123"
+}
+
+### Get Current User
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+###############################################
+### STORES
+###############################################
+
+### Get All Approved Stores
+GET {{baseUrl}}/stores
+Content-Type: application/json
+
+### Get All Stores with Filters
+GET {{baseUrl}}/stores?category=electronics&page=1&limit=10
+Content-Type: application/json
+
+### Get Store by ID
+GET {{baseUrl}}/stores/store_id_here
+Content-Type: application/json
+
+### Get Current User's Store
+GET {{baseUrl}}/stores/owner/me
+Authorization: Bearer {{token}}
+
+### Apply for Store (JSON - if images already uploaded)
+POST {{baseUrl}}/stores
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Tech Haven",
+  "address": "123 Main Street, New York, NY 10001",
+  "bio": "Your one-stop shop for all things tech. We offer the latest gadgets, computers, and accessories.",
+  "category": "electronics",
+  "gpsLocation": {
+    "lat": 40.7128,
+    "lng": -74.0060
+  },
+  "image": "https://res.cloudinary.com/demo/image/upload/sample.jpg",
+  "ownerIdImage": "https://res.cloudinary.com/demo/image/upload/sample-id.jpg"
+}
+
+### Update Store Information
+PUT {{baseUrl}}/stores/store_id_here
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Tech Haven - Updated",
+  "bio": "Updated bio for the store",
+  "address": "456 New Address, New York, NY",
+  "category": "electronics",
+  "gpsLocation": {
+    "lat": 40.7580,
+    "lng": -73.9855
+  }
+}
+
+### Deactivate Store
+DELETE {{baseUrl}}/stores/store_id_here
+Authorization: Bearer {{token}}
+
+### Approve Store (Admin Only)
+PATCH {{baseUrl}}/stores/store_id_here/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "approved"
+}
+
+### Reject Store (Admin Only)
+PATCH {{baseUrl}}/stores/store_id_here/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "rejected",
+  "rejectionReason": "Incomplete documentation"
+}
+
+###############################################
+### PRODUCTS
+###############################################
+
+### Get Products by Store
+GET {{baseUrl}}/products/store/store_id_here
+Content-Type: application/json
+
+### Get Products by Store with Pagination
+GET {{baseUrl}}/products/store/store_id_here?page=1&limit=10
+Content-Type: application/json
+
+### Get Product by ID
+GET {{baseUrl}}/products/product_id_here
+Content-Type: application/json
+
+### Create Product (JSON - if image already uploaded)
+POST {{baseUrl}}/products
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "iPhone 15 Pro",
+  "description": "Latest iPhone with advanced features and stunning design",
+  "price": 999.99,
+  "stock": 50,
+  "image": "https://res.cloudinary.com/demo/image/upload/sample-product.jpg"
+}
+
+### Update Product
+PUT {{baseUrl}}/products/product_id_here
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "iPhone 15 Pro - Updated",
+  "description": "Updated description",
+  "price": 899.99,
+  "stock": 45
+}
+
+### Delete Product
+DELETE {{baseUrl}}/products/product_id_here
+Authorization: Bearer {{token}}
+
+###############################################
+### MULTIPART FORM DATA EXAMPLES
+### (Use tools like Postman or Thunder Client for file uploads)
+###############################################
+
+### Apply for Store with File Upload
+# POST {{baseUrl}}/stores
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data
+# 
+# Form Data:
+# - name: Tech Haven
+# - address: 123 Main Street, New York, NY
+# - bio: Your one-stop shop for tech
+# - category: electronics
+# - gpsLocation[lat]: 40.7128
+# - gpsLocation[lng]: -74.0060
+# - image: [file]
+# - ownerIdImage: [file]
+
+### Create Product with File Upload
+# POST {{baseUrl}}/products
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data
+# 
+# Form Data:
+# - name: iPhone 15 Pro
+# - description: Latest iPhone
+# - price: 999.99
+# - stock: 50
+# - image: [file]
